@@ -18,7 +18,7 @@ export default defineConfig({
       defaultLanguages: ['it', 'en'],
       fieldTypes: ['string', 'blockContent', 'headlineContent'],
       buttonLocations: ['field'],
-      languageFilter: {documentTypes: ['project', 'product', 'page', 'siteSettings']},
+      languageFilter: {documentTypes: ['project', 'product', 'page', 'customPage', 'siteSettings']},
     }),
     visionTool(),
   ],

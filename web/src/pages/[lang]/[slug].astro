@@ -2,24 +2,30 @@
 import Layout from '../../layouts/Layout.astro'
 import EntrySection from '../../components/EntrySection.astro'
 import PageSections from '../../components/PageSections.astro'
-import {getPage, getProducts} from '../../lib/queries'
+import {getPage, getProducts, getCustomPages, getCustomPage} from '../../lib/queries'
 import {LANGS, PAGE_SLUGS, UI, type Lang, type PageKey} from '../../lib/i18n'
 
-export function getStaticPaths() {
-  return LANGS.flatMap((lang) =>
+export async function getStaticPaths() {
+  const fixed = LANGS.flatMap((lang) =>
     (Object.keys(PAGE_SLUGS) as PageKey[]).map((key) => ({
       params: {lang, slug: PAGE_SLUGS[key][lang]},
-      props: {key},
+      props: {key, freeId: undefined},
     })),
   )
+  const taken = new Set(fixed.map(({params}) => `${params.lang}/${params.slug}`))
+  // "Pagine libere" from the Studio (never overriding a fixed page)
+  const free = (await getCustomPages('it'))
+    .flatMap((page) => LANGS.map((lang) => ({params: {lang, slug: page.slug[lang]}, props: {key: undefined, freeId: page._id}})))
+    .filter(({params}) => !taken.has(`${params.lang}/${params.slug}`))
+  return [...fixed, ...free]
 }
 
 const lang = Astro.params.lang as Lang
-const {key} = Astro.props as {key: PageKey}
+const {key, freeId} = Astro.props as {key?: PageKey; freeId?: string}
 const products = key === 'shop' ? await getProducts(lang) : []
-const page = key === 'shop' ? null : await getPage(key, lang)
+const page = freeId ? await getCustomPage(freeId, lang) : key && key !== 'shop' ? await getPage(key, lang) : null
 ---
 
-<Layout lang={lang} current={key} title={page?.title ?? UI[lang][key]}>
+<Layout lang={lang} current={(freeId ?? key)!} title={page?.title ?? (key ? UI[lang][key] : undefined)}>
   {key === 'shop' ? products.map((entry) => <EntrySection entry={entry} lang={lang} />) : <PageSections sections={page?.sections} />}
 </Layout>

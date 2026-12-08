@@ -65,6 +65,18 @@ a {
   border-bottom: 2.5px solid #000;
 }
 
+/* Links inside texts turn green on hover (same green as the menu) */
+.main .item a,
+.footer a {
+  transition: color 0.1s, border-color 0.1s;
+}
+
+.main .item a:hover,
+.footer a:hover {
+  color: var(--green);
+  border-color: var(--green);
+}
+
 .drag {
   cursor: pointer;
   user-select: none;
@@ -174,6 +186,25 @@ a {
 
 .nav.is-open::before {
   opacity: 1;
+}
+
+/* Very fast opening: the items drop in one after the other */
+.nav.is-open .nav-list li:not(.is-active) {
+  animation: nav-in 0.12s ease-out both;
+  animation-delay: calc(var(--i, 0) * 0.012s);
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav.is-open .nav-list li:not(.is-active) {
+    animation: none;
+  }
 }
 
 .item {

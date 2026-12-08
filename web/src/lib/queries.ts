@@ -66,3 +66,36 @@ export const getSettings = (lang: Lang) =>
       "metaDescription": ${t('metaDescription', lang)}
     }`,
   )
+
+export type CustomPage = {
+  _id: string
+  title?: string
+  slug: Record<Lang, string>
+  showInMenu?: boolean
+  menuPosition?: string
+}
+
+/** "Pagine libere" created in the Studio (only those with both addresses) */
+export const getCustomPages = (lang: Lang) =>
+  query<CustomPage[]>(
+    `*[_type == "customPage" && defined(slugIt.current) && defined(slugEn.current) && !(_id in path("drafts.**"))]
+      | order(_createdAt asc){
+        _id,
+        "title": ${t('title', lang)},
+        "slug": {"it": slugIt.current, "en": slugEn.current},
+        showInMenu, menuPosition
+      }`,
+  )
+
+export const getCustomPage = (id: string, lang: Lang) =>
+  query<{title?: string; sections?: Section[]} | null>(
+    `*[_id == $id][0]{
+      "title": ${t('title', lang)},
+      "sections": sections[]{
+        _type, _key, extraSpacing, images,
+        "heading": ${t('heading', lang)},
+        "body": ${t('body', lang)}
+      }
+    }`,
+    {id},
+  )

@@ -28,15 +28,17 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.list()
             .title('Pagine')
-            .items(
-              PAGES.map(({id, title}) =>
+            .items([
+              ...PAGES.map(({id, title}) =>
                 S.listItem()
                   .id(id)
                   .title(title)
                   .schemaType('page')
                   .child(S.document().schemaType('page').documentId(id).title(title)),
               ),
-            ),
+              S.divider(),
+              S.documentTypeListItem('customPage').title('Pagine libere'),
+            ]),
         ),
       S.listItem()
         .id('siteSettings')

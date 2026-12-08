@@ -1,15 +1,34 @@
 ---
 import '../styles/global.css'
 import {UI, PAGE_SLUGS, pagePath, otherLang, type Lang, type PageKey} from '../lib/i18n'
-import {getSettings} from '../lib/queries'
+import {getSettings, getCustomPages} from '../lib/queries'
 
-type Props = {lang: Lang; current: PageKey | 'home'; title?: string}
+/** current: a fixed page key, 'home', or the _id of a free page */
+type Props = {lang: Lang; current: PageKey | 'home' | (string & {}); title?: string}
 const {lang, current, title} = Astro.props
 const settings = await getSettings(lang)
+const customPages = await getCustomPages(lang)
 const ui = UI[lang]
-const navKeys = ['home', ...Object.keys(PAGE_SLUGS)] as (PageKey | 'home')[]
-const pageTitle = title ? `${title} | Unpae` : 'Unpae'
 const alternate = otherLang(lang)
+
+// Fixed menu items, with the free pages inserted after the item chosen in the Studio
+type NavItem = {key: string; label: string; href: (l: Lang) => string}
+const fixedKeys = ['home', ...Object.keys(PAGE_SLUGS)] as (PageKey | 'home')[]
+const navItems: NavItem[] = []
+const freeItem = (page: (typeof customPages)[number]): NavItem => ({
+  key: page._id,
+  label: page.title ?? '',
+  href: (l) => `/${l}/${page.slug[l]}`,
+})
+for (const key of fixedKeys) {
+  navItems.push({key, label: ui[key], href: (l) => pagePath(l, key)})
+  for (const page of customPages)
+    if (page.showInMenu !== false && (page.menuPosition ?? 'archive') === key) navItems.push(freeItem(page))
+}
+const currentPage = customPages.find((page) => page._id === current)
+const currentItem = currentPage ? freeItem(currentPage) : navItems.find((item) => item.key === current)
+const alternateHref = currentItem ? currentItem.href(alternate) : pagePath(alternate, 'home')
+const pageTitle = title ? `${title} | Unpae` : 'Unpae'
 // Always show the current year in the footer copyright (also refreshed in the browser by site.js)
 const year = new Date().getFullYear()
 const footerText = settings?.footerText?.replace(/©\s*\d{4}/, `© ${year}`)
@@ -22,7 +41,7 @@ const footerText = settings?.footerText?.replace(/©\s*\d{4}/, `© ${year}`)
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
     {settings?.metaDescription && <meta name="description" content={settings.metaDescription} />}
-    <link rel="alternate" hreflang={alternate} href={new URL(pagePath(alternate, current), Astro.site)} />
+    <link rel="alternate" hreflang={alternate} href={new URL(alternateHref, Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/Aspekta-600.woff2" as="font" type="font/woff2" crossorigin />
@@ -32,27 +51,27 @@ const footerText = settings?.footerText?.replace(/©\s*\d{4}/, `© ${year}`)
       <nav class="cont nav" data-nav aria-label={ui.menu}>
         <ul class="nav-list" id="nav-list">
           {
-            navKeys.map((key) => (
-              <li class:list={{'is-active': key === current}}>
+            navItems.map(({key, label, href}, i) => (
+              <li class:list={{'is-active': key === current}} style={`--i:${i}`}>
                 {key === current ? (
-                  <span class="item" aria-current="page">{ui[key]}</span>
+                  <span class="item" aria-current="page">{label}</span>
                 ) : (
-                  <a href={pagePath(lang, key)} class="item">{ui[key]}</a>
+                  <a href={href(lang)} class="item">{label}</a>
                 )}
               </li>
             ))
           }
           {
             settings?.supportUrl && (
-              <li>
+              <li style={`--i:${navItems.length}`}>
                 <a href={settings.supportUrl} class="item" target="_blank" rel="noopener">
                   {ui.support}
                 </a>
               </li>
             )
           }
-          <li>
-            <a href={pagePath(alternate, current)} class="item" hreflang={alternate}>{ui.otherLanguage}</a>
+          <li style={`--i:${navItems.length + 1}`}>
+            <a href={alternateHref} class="item" hreflang={alternate}>{ui.otherLanguage}</a>
           </li>
         </ul>
         <button
