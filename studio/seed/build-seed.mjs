@@ -191,9 +191,15 @@ it.projects.forEach((p, i) => {
     headline: H(e?.headline, p.headline),
     gallery: p.gallery ?? e?.gallery,
     body: B(e?.body, p.body),
-    orderRank: (i + 1) * 10,
-    showOnHome: true,
   })
+})
+
+docs.push({
+  _id: 'homePage',
+  _type: 'homePage',
+  projects: docs
+    .filter((d) => d._type === 'project')
+    .map((d) => ({_type: 'reference', _key: key(), _ref: d._id})),
 })
 
 it.products.forEach((p, i) => {

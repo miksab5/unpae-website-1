@@ -4,6 +4,7 @@ import {textBox} from './objects/text-box'
 import {project} from './documents/project'
 import {product} from './documents/product'
 import {page} from './documents/page'
+import {homePage} from './documents/home-page'
 import {siteSettings} from './documents/site-settings'
 
 export const schemaTypes = [
@@ -14,5 +15,6 @@ export const schemaTypes = [
   project,
   product,
   page,
+  homePage,
   siteSettings,
 ]

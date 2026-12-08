@@ -35,10 +35,11 @@ const entryProjection = (lang: Lang) => `{
   "images": gallery.images
 }`
 
-export const getProjects = (lang: Lang) =>
-  query<Entry[]>(
-    `*[_type == "project" && showOnHome != false] | order(orderRank asc) ${entryProjection(lang)}`,
-  )
+/** Projects chosen (and ordered) in the "Home" document of the Studio */
+export const getProjects = async (lang: Lang) =>
+  (await query<(Entry | null)[] | null>(
+    `*[_id == "homePage"][0].projects[]-> ${entryProjection(lang)}`,
+  ))?.filter((entry): entry is Entry => Boolean(entry)) ?? []
 
 export const getProducts = (lang: Lang) =>
   query<Entry[]>(`*[_type == "product"] | order(orderRank asc) ${entryProjection(lang)}`)

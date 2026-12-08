@@ -1,6 +1,6 @@
 import type {StructureResolver} from 'sanity/structure'
 
-export const SINGLETON_TYPES = new Set(['page', 'siteSettings'])
+export const SINGLETON_TYPES = new Set(['page', 'siteSettings', 'homePage'])
 
 /** Fixed pages of the site. The URL of each page is defined in the website code. */
 export const PAGES = [
@@ -15,7 +15,12 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Contenuti')
     .items([
-      S.documentTypeListItem('project').title('Home: progetti ed eventi'),
+      S.listItem()
+        .id('homePage')
+        .title('Home')
+        .schemaType('homePage')
+        .child(S.document().schemaType('homePage').documentId('homePage').title('Home')),
+      S.documentTypeListItem('project').title('Progetti ed eventi'),
       S.documentTypeListItem('product').title('Shop: prodotti'),
       S.divider(),
       S.listItem()
