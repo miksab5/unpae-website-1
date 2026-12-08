@@ -144,10 +144,19 @@ a {
   cursor: default;
 }
 
-/* Long page names are cut with "…" when they don't fit next to "Menu" */
-.nav:not(.is-open) .is-active .item {
+/* Long page names are cut with "…" when they don't fit (next to "Menu", or on very narrow screens) */
+.nav .item {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Open menu: the items below the first row don't share it with "Chiudi", so they can use the full width */
+.nav.is-open .nav-list {
+  max-width: 100%;
+}
+
+.nav.is-open .nav-list li:first-child {
+  max-width: calc(100% - 160px);
 }
 
 .nav .nav-toggle {
@@ -410,8 +419,13 @@ a {
     padding: 25px;
   }
 
-  .nav-list {
+  .nav-list,
+  .nav.is-open .nav-list li:first-child {
     max-width: calc(100% - 130px);
+  }
+
+  .nav.is-open .nav-list {
+    max-width: 100%;
   }
 
   h2 {
