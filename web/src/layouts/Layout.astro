@@ -34,9 +34,11 @@ const footerText = settings?.footerText?.replace(/©\s*\d{4}/, `© ${year}`)
           {
             navKeys.map((key) => (
               <li class:list={{'is-active': key === current}}>
-                <a href={pagePath(lang, key)} class="item" aria-current={key === current ? 'page' : undefined}>
-                  {ui[key]}
-                </a>
+                {key === current ? (
+                  <span class="item" aria-current="page">{ui[key]}</span>
+                ) : (
+                  <a href={pagePath(lang, key)} class="item">{ui[key]}</a>
+                )}
               </li>
             ))
           }

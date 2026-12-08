@@ -128,17 +128,24 @@ a {
   line-height: 0.5;
   letter-spacing: -0.8px;
   color: #000;
-  background: var(--green);
+  background: #fff;
 }
 
+/* Current page: green, not a link */
 .nav .is-active .item {
-  background: #fff;
+  background: var(--green);
+  cursor: default;
 }
 
 /* Long page names are cut with "…" when they don't fit next to "Menu" */
 .nav:not(.is-open) .is-active .item {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.nav .nav-toggle {
+  background: #000;
+  color: #fff;
 }
 
 .nav-toggle {
