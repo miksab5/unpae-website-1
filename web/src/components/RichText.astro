@@ -1,0 +1,15 @@
+---
+import {PortableText} from 'astro-portabletext'
+import LinkMark from './LinkMark.astro'
+import HeadlineBlock from './HeadlineBlock.astro'
+
+type Props = {value?: unknown[]; headline?: boolean}
+const {value, headline = false} = Astro.props
+
+const components = {
+  mark: {link: LinkMark},
+  ...(headline ? {block: {normal: HeadlineBlock}} : {}),
+}
+---
+
+{value && value.length > 0 && <PortableText value={value as never} components={components} />}

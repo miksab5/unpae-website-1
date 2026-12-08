@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import EntrySection from '../../components/EntrySection.astro'
+import PageSections from '../../components/PageSections.astro'
+import {getPage, getProducts} from '../../lib/queries'
+import {LANGS, PAGE_SLUGS, UI, type Lang, type PageKey} from '../../lib/i18n'
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) =>
+    (Object.keys(PAGE_SLUGS) as PageKey[]).map((key) => ({
+      params: {lang, slug: PAGE_SLUGS[key][lang]},
+      props: {key},
+    })),
+  )
+}
+
+const lang = Astro.params.lang as Lang
+const {key} = Astro.props as {key: PageKey}
+const products = key === 'shop' ? await getProducts(lang) : []
+const page = key === 'shop' ? null : await getPage(key, lang)
+---
+
+<Layout lang={lang} current={key} title={page?.title ?? UI[lang][key]}>
+  {key === 'shop' ? products.map((entry) => <EntrySection entry={entry} />) : <PageSections sections={page?.sections} />}
+</Layout>

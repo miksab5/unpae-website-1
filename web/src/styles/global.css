@@ -1,0 +1,292 @@
+/* Ported 1:1 from the original unpae.com style.css + carousel.css */
+
+@font-face {
+  font-family: 'Aspekta';
+  src: url('/fonts/Aspekta-600.woff2') format('woff2');
+  font-display: swap;
+}
+
+* {
+  margin: 0;
+  font-family: 'Aspekta', sans-serif;
+  font-weight: 500;
+}
+
+body {
+  background-color: #e5e5e5;
+}
+
+h1 {
+  font-size: 32pt;
+  line-height: 0.85;
+  letter-spacing: -0.5px;
+}
+
+h2 {
+  font-size: 24pt;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+}
+
+h3 {
+  width: fit-content;
+  font-size: 14pt;
+  letter-spacing: -0.5px;
+  line-height: 1.05;
+  margin-bottom: 15px;
+  border-bottom: 2.5px solid black;
+  box-sizing: border-box;
+}
+
+h4 {
+  font-size: 10pt;
+  line-height: 1.05;
+  margin: 15px 0 15px 0;
+}
+
+*::selection {
+  background-color: #000;
+  color: #fff;
+}
+
+i,
+em {
+  font-style: italic;
+}
+
+/* GENERAL */
+
+a {
+  color: #000;
+  text-decoration: none;
+}
+
+.hl {
+  border-bottom: 2.5px solid #000;
+}
+
+.drag {
+  cursor: pointer;
+  user-select: none;
+}
+
+.wrapper *::-webkit-scrollbar {
+  display: none;
+}
+
+.cont {
+  border: 0 solid black;
+}
+
+/* NAV */
+
+.nav {
+  z-index: 4;
+  position: sticky;
+  top: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+.nav .item {
+  margin-right: -4px;
+  font-size: 24pt;
+  line-height: 0.5;
+  letter-spacing: -0.8px;
+  display: inline-block;
+  background: rgba(103, 255, 1, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.item {
+  padding: 30px;
+  border-radius: 50px;
+  border: 0 solid #000;
+  box-sizing: border-box;
+}
+
+.active {
+  background-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* MAIN */
+
+.main .item {
+  background-color: #fff;
+}
+
+.main .item p {
+  font-size: 14pt;
+  line-height: 1.1;
+  margin-bottom: 15px;
+}
+
+.main .item ul {
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+/* Consecutive lists in the CMS become separate groups (e.g. team members) */
+.main .item ul:not(:last-child) {
+  margin-bottom: 15px;
+}
+
+.main .item ul * {
+  text-decoration: none;
+  font-size: 14pt;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+}
+
+.main .item ul a.hl {
+  border-bottom: 2.5px solid #000;
+}
+
+/* Title lines followed by details (shop) */
+.main .item h2 + .details {
+  margin-top: 15px;
+}
+
+.main {
+  z-index: 2;
+  margin: 0;
+  column-count: 2;
+  column-gap: 0;
+  height: auto;
+}
+
+.main * {
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.main .item,
+.main .carousel {
+  margin-bottom: 0 !important;
+}
+
+.marg {
+  margin-bottom: 15px !important;
+}
+
+/* NEWSLETTER + FOOTER */
+
+.newsletter .item {
+  mix-blend-mode: exclusion;
+  background: #fff;
+  color: #000;
+  position: relative;
+}
+
+.newsletter .item:hover {
+  mix-blend-mode: normal;
+  background-color: #fff;
+  color: #000;
+}
+
+.footer .item {
+  width: fit-content;
+  font-size: 10pt;
+  line-height: 1.2;
+  background-color: #fff;
+}
+
+/* CAROUSEL */
+
+.arrow {
+  position: absolute;
+  width: auto;
+  top: 44%;
+  right: 10px;
+  height: auto;
+  background-color: transparent;
+  z-index: 3;
+  color: #fff;
+  mix-blend-mode: exclusion;
+  font-size: 18pt;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: default;
+}
+
+.carousel {
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.slides::-webkit-scrollbar {
+  display: none;
+}
+
+.slides {
+  display: flex;
+  overflow-x: scroll;
+  cursor: pointer;
+  justify-content: flex-start;
+  border-radius: 50px;
+  position: relative;
+  scrollbar-width: none;
+}
+
+.slide {
+  display: flex;
+  height: auto;
+  margin-right: 0;
+  position: relative;
+}
+
+.slide img {
+  height: 28vw;
+  width: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 50px;
+  border: 0 solid #000;
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 768px) {
+  body {
+    background-color: #dadada;
+  }
+
+  .main {
+    columns: 1;
+  }
+
+  .item {
+    padding: 25px;
+    border-radius: 40px;
+  }
+
+  .nav .item {
+    font-size: 20pt;
+    letter-spacing: -0.5px;
+    padding: 25px;
+  }
+
+  h2 {
+    font-size: 20pt;
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+  }
+
+  .carousel,
+  .slides,
+  .slide img {
+    border-radius: 20px;
+  }
+
+  .slide img {
+    height: 60vw;
+  }
+}

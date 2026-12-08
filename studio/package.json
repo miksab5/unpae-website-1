@@ -1,0 +1,27 @@
+{
+  "name": "unpae-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "deploy-graphql": "sanity graphql deploy"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/language-filter": "^6.0.1",
+    "@sanity/vision": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.0.0",
+    "sanity-plugin-internationalized-array": "^6.0.2",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "linkedom": "^0.18.15",
+    "typescript": "^5.9.0"
+  }
+}

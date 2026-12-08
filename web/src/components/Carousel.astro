@@ -1,0 +1,21 @@
+---
+import {imageUrl, type SanityImage} from '../lib/sanity'
+
+type Props = {images?: SanityImage[]}
+const {images = []} = Astro.props
+---
+
+{
+  images.length > 0 && (
+    <div class="carousel">
+      {images.length > 1 && <div class="arrow">&rightarrow;</div>}
+      <div class="slides drag">
+        {images.map((image) => (
+          <div class="slide">
+            <img src={imageUrl(image)} alt={image.alt ?? ''} loading="lazy" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

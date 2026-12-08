@@ -1,0 +1,67 @@
+---
+import '../styles/global.css'
+import {UI, PAGE_SLUGS, pagePath, otherLang, type Lang, type PageKey} from '../lib/i18n'
+import {getSettings} from '../lib/queries'
+
+type Props = {lang: Lang; current: PageKey | 'home'; title?: string}
+const {lang, current, title} = Astro.props
+const settings = await getSettings(lang)
+const ui = UI[lang]
+const navKeys = ['home', ...Object.keys(PAGE_SLUGS)] as (PageKey | 'home')[]
+const pageTitle = title ? `${title} | Unpae` : 'Unpae'
+const alternate = otherLang(lang)
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    {settings?.metaDescription && <meta name="description" content={settings.metaDescription} />}
+    <link rel="alternate" hreflang={alternate} href={new URL(pagePath(alternate, current), Astro.site)} />
+    <link rel="preload" href="/fonts/Aspekta-600.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div class="wrapper">
+      <nav class="cont nav drag">
+        {
+          navKeys.map((key) => (
+            <a href={pagePath(lang, key)} class:list={['item', {active: key === current}]}>
+              {ui[key]}
+            </a>
+          ))
+        }
+        {
+          settings?.supportUrl && (
+            <a href={settings.supportUrl} class="item" target="_blank" rel="noopener">
+              {ui.support}
+            </a>
+          )
+        }
+        <a href={pagePath(alternate, current)} class="item" hreflang={alternate}>{ui.otherLanguage}</a>
+      </nav>
+
+      <main class="cont main">
+        <slot />
+      </main>
+
+      {
+        settings?.newsletterUrl && (
+          <div class="cont newsletter">
+            <a href={settings.newsletterUrl} target="_blank" rel="noopener">
+              <div class="item">
+                <h2>{settings.newsletterText}</h2>
+              </div>
+            </a>
+          </div>
+        )
+      }
+
+      <footer class="cont footer">
+        <div class="item">{settings?.footerText}</div>
+      </footer>
+    </div>
+    <script src="/scripts/drag.js" is:inline defer></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+---
+import type {Entry} from '../lib/queries'
+import RichText from './RichText.astro'
+import Carousel from './Carousel.astro'
+
+type Props = {entry: Entry}
+const {entry} = Astro.props
+const hasHeader = entry.date || entry.headline?.length || entry.details?.length
+---
+
+<section>
+  {
+    hasHeader && (
+      <div class="item" style={entry.highlightColor ? `background-color: ${entry.highlightColor}` : undefined}>
+        {entry.date && <h3>{entry.date}</h3>}
+        <RichText value={entry.headline} headline />
+        {entry.details?.length ? (
+          <div class="details">
+            <RichText value={entry.details} />
+          </div>
+        ) : null}
+      </div>
+    )
+  }
+  <Carousel images={entry.images} />
+  {
+    entry.body?.length ? (
+      <div class="item">
+        <RichText value={entry.body} />
+      </div>
+    ) : null
+  }
+</section>

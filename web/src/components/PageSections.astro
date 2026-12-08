@@ -1,0 +1,21 @@
+---
+import type {Section} from '../lib/queries'
+import RichText from './RichText.astro'
+import Carousel from './Carousel.astro'
+
+type Props = {sections?: Section[]}
+const {sections = []} = Astro.props
+---
+
+{
+  sections.map((section) =>
+    section._type === 'gallery' ? (
+      <Carousel images={section.images} />
+    ) : (
+      <div class:list={['item', {marg: section.extraSpacing}]}>
+        {section.heading && <h3>{section.heading}</h3>}
+        <RichText value={section.body} />
+      </div>
+    ),
+  )
+}
