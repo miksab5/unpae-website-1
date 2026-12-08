@@ -66,11 +66,6 @@ a {
 }
 
 /* Links inside texts turn green on hover (same green as the menu) */
-.main .item a,
-.footer a {
-  transition: color 0.1s, border-color 0.1s;
-}
-
 .main .item a:hover,
 .footer a:hover {
   color: var(--green);
