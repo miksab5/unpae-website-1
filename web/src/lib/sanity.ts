@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises'
 import {parse, evaluate} from 'groq-js'
 import type {Lang} from './i18n'
 
-const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID
+const projectId: string | undefined =
+  import.meta.env.PUBLIC_SANITY_PROJECT_ID ?? (import.meta.env.PUBLIC_USE_SEED ? undefined : 'g7dqxq71')
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || 'production'
 
 const client = projectId

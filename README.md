@@ -31,7 +31,7 @@ cd web && cp .env.example .env      # set PUBLIC_SANITY_PROJECT_ID (leave empty 
 npm install && npm run dev           # http://localhost:4321
 ```
 
-Without `PUBLIC_SANITY_PROJECT_ID` the website is built from `studio/seed/content.ndjson`, so it works
+With `PUBLIC_USE_SEED=1` the website is built from `studio/seed/content.ndjson`, so it works
 before the Sanity project is set up.
 
 ## Importing the old content into Sanity
