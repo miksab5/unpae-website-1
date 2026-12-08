@@ -1,23 +1,18 @@
 ---
 import Layout from '../../layouts/Layout.astro'
-import EntrySection from '../../components/EntrySection.astro'
 import PageSections from '../../components/PageSections.astro'
-import {getPage, getProducts, getCustomPages, getCustomPage} from '../../lib/queries'
-import {LANGS, PAGE_SLUGS, UI, type Lang, type PageKey} from '../../lib/i18n'
+import {getPage, getSitePages} from '../../lib/queries'
+import {LANGS, type Lang} from '../../lib/i18n'
 
 const lang = Astro.params.lang as Lang
-const slug = Astro.params.slug
 if (!LANGS.includes(lang)) return Astro.rewrite('/404')
 
-// A fixed page (its address is defined here), otherwise a "Pagina libera" from the Studio
-const key = (Object.keys(PAGE_SLUGS) as PageKey[]).find((k) => PAGE_SLUGS[k][lang] === slug)
-const freeId = key ? undefined : (await getCustomPages(lang)).find((page) => page.slug[lang] === slug)?._id
-if (!key && !freeId) return Astro.rewrite('/404')
-
-const products = key === 'shop' ? await getProducts(lang) : []
-const page = freeId ? await getCustomPage(freeId, lang) : key && key !== 'shop' ? await getPage(key, lang) : null
+const {pages} = await getSitePages(lang)
+const match = pages.find((page) => page.slug[lang] === Astro.params.slug)
+if (!match) return Astro.rewrite('/404')
+const page = await getPage(match._id, lang)
 ---
 
-<Layout lang={lang} current={(freeId ?? key)!} title={page?.title ?? (key ? UI[lang][key] : undefined)}>
-  {key === 'shop' ? products.map((entry) => <EntrySection entry={entry} lang={lang} />) : <PageSections sections={page?.sections} />}
+<Layout lang={lang} current={match._id} title={page?.title ?? match.title}>
+  <PageSections sections={page?.sections} lang={lang} />
 </Layout>

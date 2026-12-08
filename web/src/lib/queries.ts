@@ -1,5 +1,5 @@
 import {query, t, type SanityImage} from './sanity'
-import type {Lang, PageKey} from './i18n'
+import type {Lang} from './i18n'
 
 type PortableText = unknown[]
 
@@ -16,6 +16,7 @@ export type Entry = {
 export type Section =
   | {_type: 'textBox'; _key: string; heading?: string; body?: PortableText; extraSpacing?: boolean}
   | {_type: 'gallery'; _key: string; images?: SanityImage[]}
+  | {_type: 'productList'; _key: string}
 
 export type Settings = {
   supportUrl?: string
@@ -44,7 +45,42 @@ export const getProjects = async (lang: Lang) =>
 export const getProducts = (lang: Lang) =>
   query<Entry[]>(`*[_type == "product"] | order(orderRank asc) ${entryProjection(lang)}`)
 
-export const getPage = (key: PageKey, lang: Lang) =>
+export type Page = {
+  _id: string
+  title?: string
+  slug: Record<Lang, string | undefined>
+}
+
+/** Addresses of the original pages, used until they are set in the Studio */
+const ORIGINAL_ADDRESSES: Record<string, Record<Lang, string>> = {
+  'page-about': {it: 'informazioni', en: 'about'},
+  'page-contacts': {it: 'contatti', en: 'contacts'},
+  'page-residency-programs': {it: 'programmi-di-residenza', en: 'residency-programs'},
+  'page-open-calls': {it: 'open-call', en: 'open-calls'},
+  'page-shop': {it: 'shop', en: 'shop'},
+  'page-archive': {it: 'archivio', en: 'archive'},
+}
+
+/** All pages, plus the ones chosen (and ordered) in "Navigazione" */
+export async function getSitePages(lang: Lang) {
+  const data = await query<{pages: (Omit<Page, 'slug'> & {slugIt?: string; slugEn?: string})[]; nav: string[] | null}>(
+    `{
+      "pages": *[_type == "page"]{_id, "title": ${t('title', lang)}, "slugIt": slugIt.current, "slugEn": slugEn.current},
+      "nav": *[_id == "navigation"][0].pages[]._ref
+    }`,
+  )
+  const pages: Page[] = data.pages.map(({slugIt, slugEn, ...page}) => ({
+    ...page,
+    slug: {it: slugIt ?? ORIGINAL_ADDRESSES[page._id]?.it, en: slugEn ?? ORIGINAL_ADDRESSES[page._id]?.en},
+  }))
+  const byId = new Map(pages.map((page) => [page._id, page]))
+  const menu = (data.nav ?? Object.keys(ORIGINAL_ADDRESSES))
+    .map((id) => byId.get(id))
+    .filter((page): page is Page => Boolean(page?.slug[lang]))
+  return {pages, menu}
+}
+
+export const getPage = (id: string, lang: Lang) =>
   query<{title?: string; sections?: Section[]} | null>(
     `*[_id == $id][0]{
       "title": ${t('title', lang)},
@@ -54,7 +90,7 @@ export const getPage = (key: PageKey, lang: Lang) =>
         "body": ${t('body', lang)}
       }
     }`,
-    {id: `page-${key}`},
+    {id},
   )
 
 export const getSettings = (lang: Lang) =>
@@ -67,35 +103,3 @@ export const getSettings = (lang: Lang) =>
     }`,
   )
 
-export type CustomPage = {
-  _id: string
-  title?: string
-  slug: Record<Lang, string>
-  showInMenu?: boolean
-  menuPosition?: string
-}
-
-/** "Pagine libere" created in the Studio (only those with both addresses) */
-export const getCustomPages = (lang: Lang) =>
-  query<CustomPage[]>(
-    `*[_type == "customPage" && defined(slugIt.current) && defined(slugEn.current) && !(_id in path("drafts.**"))]
-      | order(_createdAt asc){
-        _id,
-        "title": ${t('title', lang)},
-        "slug": {"it": slugIt.current, "en": slugEn.current},
-        showInMenu, menuPosition
-      }`,
-  )
-
-export const getCustomPage = (id: string, lang: Lang) =>
-  query<{title?: string; sections?: Section[]} | null>(
-    `*[_id == $id][0]{
-      "title": ${t('title', lang)},
-      "sections": sections[]{
-        _type, _key, extraSpacing, images,
-        "heading": ${t('heading', lang)},
-        "body": ${t('body', lang)}
-      }
-    }`,
-    {id},
-  )

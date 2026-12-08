@@ -217,11 +217,26 @@ it.products.forEach((p, i) => {
   })
 })
 
+// Addresses of the pages on the current site: [en, it]
+const PAGE_ADDRESSES = {
+  about: ['about', 'informazioni'],
+  contacts: ['contacts', 'contatti'],
+  'residency-programs': ['residency-programs', 'programmi-di-residenza'],
+  'open-calls': ['open-calls', 'open-call'],
+  shop: ['shop', 'shop'],
+  archive: ['archive', 'archivio'],
+}
+const slugs = (k) => ({
+  slugEn: {_type: 'slug', current: PAGE_ADDRESSES[k][0]},
+  slugIt: {_type: 'slug', current: PAGE_ADDRESSES[k][1]},
+})
+
 for (const [k, [titleEn, titleIt]] of Object.entries(PAGE_TITLES)) {
   docs.push({
     _id: `page-${k}`,
     _type: 'page',
     title: S(titleEn, titleIt),
+    ...slugs(k),
     sections: it.pages[k].map((s, i) => {
       const e = en.pages[k][i]
       if (s._type === 'gallery') return {...s, _key: key()}
@@ -235,6 +250,25 @@ for (const [k, [titleEn, titleIt]] of Object.entries(PAGE_TITLES)) {
     }),
   })
 }
+
+docs.push({
+  _id: 'page-shop',
+  _type: 'page',
+  title: S('Shop', 'Shop'),
+  ...slugs('shop'),
+  sections: [{_type: 'productList', _key: key()}],
+})
+
+// Menu order of the current site
+docs.push({
+  _id: 'navigation',
+  _type: 'navigation',
+  pages: ['about', 'contacts', 'residency-programs', 'open-calls', 'shop', 'archive'].map((k) => ({
+    _type: 'reference',
+    _key: key(),
+    _ref: `page-${k}`,
+  })),
+})
 
 docs.push({
   _id: 'siteSettings',

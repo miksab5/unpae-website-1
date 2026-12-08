@@ -1,32 +1,23 @@
 ---
 import '../styles/global.css'
-import {UI, PAGE_SLUGS, pagePath, otherLang, type Lang, type PageKey} from '../lib/i18n'
-import {getSettings, getCustomPages} from '../lib/queries'
+import {UI, homePath, otherLang, type Lang} from '../lib/i18n'
+import {getSettings, getSitePages} from '../lib/queries'
 
-/** current: a fixed page key, 'home', or the _id of a free page */
-type Props = {lang: Lang; current: PageKey | 'home' | (string & {}); title?: string}
+/** current: 'home' or the _id of the page */
+type Props = {lang: Lang; current: string; title?: string}
 const {lang, current, title} = Astro.props
-const [settings, customPages] = await Promise.all([getSettings(lang), getCustomPages(lang)])
+const [settings, {pages, menu}] = await Promise.all([getSettings(lang), getSitePages(lang)])
 const ui = UI[lang]
 const alternate = otherLang(lang)
 
-// Fixed menu items, with the free pages inserted after the item chosen in the Studio
-type NavItem = {key: string; label: string; href: (l: Lang) => string}
-const fixedKeys = ['home', ...Object.keys(PAGE_SLUGS)] as (PageKey | 'home')[]
-const navItems: NavItem[] = []
-const freeItem = (page: (typeof customPages)[number]): NavItem => ({
-  key: page._id,
-  label: page.title ?? '',
-  href: (l) => `/${l}/${page.slug[l]}`,
-})
-for (const key of fixedKeys) {
-  navItems.push({key, label: ui[key], href: (l) => pagePath(l, key)})
-  for (const page of customPages)
-    if (page.showInMenu !== false && (page.menuPosition ?? 'archive') === key) navItems.push(freeItem(page))
-}
-const currentPage = customPages.find((page) => page._id === current)
-const currentItem = currentPage ? freeItem(currentPage) : navItems.find((item) => item.key === current)
-const alternateHref = currentItem ? currentItem.href(alternate) : pagePath(alternate, 'home')
+// Menu: Home, then the pages chosen in "Navigazione"
+type NavItem = {key: string; label: string; href: string}
+const navItems: NavItem[] = [
+  {key: 'home', label: ui.home, href: homePath(lang)},
+  ...menu.map((page) => ({key: page._id, label: page.title ?? '', href: `/${lang}/${page.slug[lang]}`})),
+]
+const currentPage = pages.find((page) => page._id === current)
+const alternateHref = currentPage?.slug[alternate] ? `/${alternate}/${currentPage.slug[alternate]}` : homePath(alternate)
 const pageTitle = title ? `${title} | Unpae` : 'Unpae'
 // Always show the current year in the footer copyright (also refreshed in the browser by site.js)
 const year = new Date().getFullYear()
@@ -55,7 +46,7 @@ const footerText = settings?.footerText?.replace(/©\s*\d{4}/, `© ${year}`)
                 {key === current ? (
                   <span class="item" aria-current="page">{label}</span>
                 ) : (
-                  <a href={href(lang)} class="item">{label}</a>
+                  <a href={href} class="item">{label}</a>
                 )}
               </li>
             ))

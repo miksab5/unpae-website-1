@@ -1,15 +1,21 @@
 ---
-import type {Section} from '../lib/queries'
+import {getProducts, type Section} from '../lib/queries'
+import type {Lang} from '../lib/i18n'
 import RichText from './RichText.astro'
 import Carousel from './Carousel.astro'
+import EntrySection from './EntrySection.astro'
 
-type Props = {sections?: Section[]}
-const {sections = []} = Astro.props
+type Props = {sections?: Section[]; lang: Lang}
+const {sections = [], lang} = Astro.props
+// "Prodotti dello shop" block: all the products, in their order
+const products = sections.some((section) => section._type === 'productList') ? await getProducts(lang) : []
 ---
 
 {
   sections.map((section) =>
-    section._type === 'gallery' ? (
+    section._type === 'productList' ? (
+      products.map((entry) => <EntrySection entry={entry} lang={lang} />)
+    ) : section._type === 'gallery' ? (
       <Carousel images={section.images} />
     ) : (
       <div class:list={['item', {marg: section.extraSpacing}]}>
