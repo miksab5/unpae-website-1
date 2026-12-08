@@ -3,19 +3,29 @@ import {imageUrl, type SanityImage} from '../lib/sanity'
 
 type Props = {images?: SanityImage[]}
 const {images = []} = Astro.props
+const multiple = images.length > 1
 ---
 
 {
   images.length > 0 && (
-    <div class="carousel">
-      {images.length > 1 && <div class="arrow">&rightarrow;</div>}
-      <div class="slides drag">
+    <div class="carousel" data-carousel>
+      {multiple && (
+        <button type="button" class="arrow arrow-prev" data-dir="-1" aria-label="Previous image">
+          &leftarrow;
+        </button>
+      )}
+      <div class="slides">
         {images.map((image) => (
           <div class="slide">
-            <img src={imageUrl(image)} alt={image.alt ?? ''} loading="lazy" />
+            <img src={imageUrl(image)} alt={image.alt ?? ''} loading="lazy" draggable="false" />
           </div>
         ))}
       </div>
+      {multiple && (
+        <button type="button" class="arrow arrow-next" data-dir="1" aria-label="Next image">
+          &rightarrow;
+        </button>
+      )}
     </div>
   )
 }

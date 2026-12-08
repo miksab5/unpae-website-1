@@ -24,22 +24,37 @@ const alternate = otherLang(lang)
   </head>
   <body>
     <div class="wrapper">
-      <nav class="cont nav drag">
-        {
-          navKeys.map((key) => (
-            <a href={pagePath(lang, key)} class:list={['item', {active: key === current}]}>
-              {ui[key]}
-            </a>
-          ))
-        }
-        {
-          settings?.supportUrl && (
-            <a href={settings.supportUrl} class="item" target="_blank" rel="noopener">
-              {ui.support}
-            </a>
-          )
-        }
-        <a href={pagePath(alternate, current)} class="item" hreflang={alternate}>{ui.otherLanguage}</a>
+      <nav class="cont nav" data-nav aria-label={ui.menu}>
+        <ul class="nav-list" id="nav-list">
+          {
+            navKeys.map((key) => (
+              <li class:list={{'is-active': key === current}}>
+                <a href={pagePath(lang, key)} class="item" aria-current={key === current ? 'page' : undefined}>
+                  {ui[key]}
+                </a>
+              </li>
+            ))
+          }
+          {
+            settings?.supportUrl && (
+              <li>
+                <a href={settings.supportUrl} class="item" target="_blank" rel="noopener">
+                  {ui.support}
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <a href={pagePath(alternate, current)} class="item" hreflang={alternate}>{ui.otherLanguage}</a>
+          </li>
+        </ul>
+        <button
+          type="button"
+          class="item nav-toggle"
+          aria-expanded="false"
+          aria-controls="nav-list"
+          data-label-open={ui.menu}
+          data-label-close={ui.close}>{ui.menu}</button>
       </nav>
 
       <main class="cont main">
@@ -62,6 +77,6 @@ const alternate = otherLang(lang)
         <div class="item">{settings?.footerText}</div>
       </footer>
     </div>
-    <script src="/scripts/drag.js" is:inline defer></script>
+    <script src="/scripts/site.js" is:inline defer></script>
   </body>
 </html>

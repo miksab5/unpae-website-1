@@ -23,6 +23,8 @@ export const UI = {
     archive: 'Archive',
     support: 'Support us',
     otherLanguage: 'Italian',
+    menu: 'Menu',
+    close: 'Close',
   },
   it: {
     home: 'Home',
@@ -34,6 +36,8 @@ export const UI = {
     archive: 'Archivio',
     support: 'Sostienici',
     otherLanguage: 'English',
+    menu: 'Menu',
+    close: 'Chiudi',
   },
 } satisfies Record<Lang, Record<string, string>>
 

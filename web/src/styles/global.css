@@ -78,27 +78,81 @@ a {
   border: 0 solid black;
 }
 
-/* NAV */
+/* NAV: current page on the left, Menu/Close on the right; the menu opens
+   as a stack of pills over the page (design: Figma "Unpae menu") */
+
+:root {
+  --pill-h: calc(60px + 12pt);
+}
 
 .nav {
   z-index: 4;
   position: sticky;
   top: 0;
+  height: var(--pill-h);
+}
+
+.nav-list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100% - 160px);
+  margin: 0;
   padding: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  white-space: nowrap;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.nav-list li {
+  display: none;
+  max-width: 100%;
+}
+
+.nav-list li.is-active,
+.nav.is-open .nav-list li {
+  display: block;
 }
 
 .nav .item {
-  margin-right: -4px;
+  display: inline-block;
+  vertical-align: top;
+  box-sizing: border-box;
+  height: var(--pill-h);
+  max-width: 100%;
+  white-space: nowrap;
   font-size: 24pt;
   line-height: 0.5;
   letter-spacing: -0.8px;
-  display: inline-block;
+  color: #000;
   background: rgba(103, 255, 1, 0.8);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.nav .is-active .item {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* Long page names are cut with "…" when they don't fit next to "Menu" */
+.nav:not(.is-open) .is-active .item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.nav.is-open .nav-toggle {
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
 }
 
 .item {
@@ -106,10 +160,6 @@ a {
   border-radius: 50px;
   border: 0 solid #000;
   box-sizing: border-box;
-}
-
-.active {
-  background-color: rgba(255, 255, 255, 0.8) !important;
 }
 
 /* MAIN */
@@ -165,6 +215,23 @@ a {
   break-inside: avoid;
 }
 
+/* Masonry: site.js moves the items into columns; without JS, CSS columns */
+.masonry-col > * {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.main.is-masonry {
+  column-count: auto;
+  display: flex;
+  align-items: flex-start;
+}
+
+.masonry-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .main .item,
 .main .carousel {
   margin-bottom: 0 !important;
@@ -200,20 +267,32 @@ a {
 
 .arrow {
   position: absolute;
-  width: auto;
-  top: 44%;
-  right: 10px;
-  height: auto;
-  background-color: transparent;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 3;
+  padding: 10px;
+  border: 0;
+  background: transparent;
   color: #fff;
   mix-blend-mode: exclusion;
   font-size: 18pt;
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  cursor: default;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.arrow-prev {
+  left: 10px;
+}
+
+.arrow-next {
+  right: 10px;
+}
+
+.arrow.is-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .carousel {
@@ -230,11 +309,17 @@ a {
 .slides {
   display: flex;
   overflow-x: scroll;
-  cursor: pointer;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
   justify-content: flex-start;
   border-radius: 50px;
   position: relative;
   scrollbar-width: none;
+}
+
+.slides.is-dragging {
+  cursor: grabbing;
 }
 
 .slide {
@@ -268,10 +353,18 @@ a {
     border-radius: 40px;
   }
 
+  :root {
+    --pill-h: calc(50px + 10pt);
+  }
+
   .nav .item {
     font-size: 20pt;
     letter-spacing: -0.5px;
     padding: 25px;
+  }
+
+  .nav-list {
+    max-width: calc(100% - 130px);
   }
 
   h2 {
