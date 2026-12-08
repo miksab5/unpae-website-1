@@ -1,7 +1,5 @@
 import {createClient} from '@sanity/client'
 import {createImageUrlBuilder} from '@sanity/image-url'
-import {readFile} from 'node:fs/promises'
-import {parse, evaluate} from 'groq-js'
 import type {Lang} from './i18n'
 
 const projectId: string | undefined =
@@ -9,7 +7,7 @@ const projectId: string | undefined =
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || 'production'
 
 const client = projectId
-  ? createClient({projectId, dataset, apiVersion: '2026-12-01', useCdn: false, perspective: 'published'})
+  ? createClient({projectId, dataset, apiVersion: '2026-12-01', useCdn: true, perspective: 'published'})
   : null
 
 const builder = client ? createImageUrlBuilder(client) : null
@@ -17,6 +15,8 @@ const builder = client ? createImageUrlBuilder(client) : null
 let seed: unknown[] | null = null
 async function loadSeed() {
   if (!seed) {
+    // Local preview only (PUBLIC_USE_SEED=1): never loaded on Cloudflare
+    const {readFile} = await import('node:fs/promises')
     const file = new URL('../studio/seed/content.ndjson', `file://${process.cwd()}/`)
     const text = await readFile(file, 'utf8')
     seed = text
@@ -30,6 +30,7 @@ async function loadSeed() {
 /** Runs a GROQ query against Sanity, or against the local seed file when no project is configured. */
 export async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
   if (client) return client.fetch<T>(groq, params)
+  const {parse, evaluate} = await import('groq-js')
   const result = await evaluate(parse(groq, {params}), {dataset: await loadSeed(), params})
   return (await result.get()) as T
 }

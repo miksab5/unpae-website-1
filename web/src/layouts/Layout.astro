@@ -6,8 +6,7 @@ import {getSettings, getCustomPages} from '../lib/queries'
 /** current: a fixed page key, 'home', or the _id of a free page */
 type Props = {lang: Lang; current: PageKey | 'home' | (string & {}); title?: string}
 const {lang, current, title} = Astro.props
-const settings = await getSettings(lang)
-const customPages = await getCustomPages(lang)
+const [settings, customPages] = await Promise.all([getSettings(lang), getCustomPages(lang)])
 const ui = UI[lang]
 const alternate = otherLang(lang)
 

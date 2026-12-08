@@ -1,6 +1,4 @@
 ---
-// The root redirects to the Italian home (also handled by public/_redirects on Cloudflare).
+// The root goes to the Italian home
+return Astro.redirect('/it/', 302)
 ---
-
-<meta http-equiv="refresh" content="0; url=/it/" />
-<link rel="canonical" href="/it/" />

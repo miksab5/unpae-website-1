@@ -1,10 +1,13 @@
 import {defineConfig} from 'astro/config'
+import cloudflare from '@astrojs/cloudflare'
 
 export default defineConfig({
   site: 'https://www.unpae.com',
-  output: 'static',
-  // en/about.astro -> en/about.html, en/index.astro -> en/index.html:
-  // keeps the exact URLs of the current site (/en/, /en/about, /it/informazioni…)
-  build: {format: 'preserve'},
+  // Pages are rendered on request on Cloudflare, reading Sanity each time:
+  // a change published in the Studio is online within seconds, no rebuild needed.
+  output: 'server',
+  // No sessions or image processing needed (images come from the Sanity CDN)
+  adapter: cloudflare({imageService: 'passthrough'}),
+  session: false,
   trailingSlash: 'ignore',
 })

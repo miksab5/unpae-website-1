@@ -4,11 +4,8 @@ import EntrySection from '../../components/EntrySection.astro'
 import {getProjects} from '../../lib/queries'
 import {LANGS, type Lang} from '../../lib/i18n'
 
-export function getStaticPaths() {
-  return LANGS.map((lang) => ({params: {lang}}))
-}
-
 const lang = Astro.params.lang as Lang
+if (!LANGS.includes(lang)) return Astro.rewrite('/404')
 const projects = await getProjects(lang)
 ---
 
