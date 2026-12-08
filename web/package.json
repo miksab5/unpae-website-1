@@ -18,6 +18,7 @@
     "groq-js": "^2.0.4"
   },
   "devDependencies": {
+    "@types/node": "^24.19.4",
     "wrangler": "^4.171.1"
   }
 }
