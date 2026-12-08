@@ -4,7 +4,8 @@ import {textBox} from './objects/text-box'
 import {project} from './documents/project'
 import {product} from './documents/product'
 import {page} from './documents/page'
-import {customPage} from './documents/custom-page'
+import {navigation} from './documents/navigation'
+import {productList} from './objects/product-list'
 import {homePage} from './documents/home-page'
 import {siteSettings} from './documents/site-settings'
 
@@ -13,10 +14,11 @@ export const schemaTypes = [
   headlineContent,
   gallery,
   textBox,
+  productList,
   project,
   product,
   page,
-  customPage,
+  navigation,
   homePage,
   siteSettings,
 ]
