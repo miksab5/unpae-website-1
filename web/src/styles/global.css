@@ -83,6 +83,7 @@ a {
 
 :root {
   --pill-h: calc(60px + 12pt);
+  --green: #4cfb19;
 }
 
 .nav {
@@ -127,13 +128,11 @@ a {
   line-height: 0.5;
   letter-spacing: -0.8px;
   color: #000;
-  background: rgba(103, 255, 1, 0.8);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--green);
 }
 
 .nav .is-active .item {
-  background: rgba(255, 255, 255, 0.8);
+  background: #fff;
 }
 
 /* Long page names are cut with "…" when they don't fit next to "Menu" */
@@ -151,8 +150,23 @@ a {
 }
 
 .nav.is-open .nav-toggle {
-  background: rgba(0, 0, 0, 0.85);
+  background: #000;
   color: #fff;
+}
+
+/* Dark veil behind the open menu */
+.nav::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.nav.is-open::before {
+  opacity: 1;
 }
 
 .item {
@@ -382,4 +396,28 @@ a {
   .slide img {
     height: 60vw;
   }
+}
+
+/* READ MORE (home and shop): text cut after two lines */
+.read-more-text.is-collapsed {
+  max-height: calc(14pt * 1.1 * 2);
+  overflow: hidden;
+}
+
+.read-more {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2.5px solid #000;
+  background: none;
+  color: #000;
+  font-size: 14pt;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  cursor: pointer;
+}
+
+.read-more[hidden] {
+  display: none;
 }

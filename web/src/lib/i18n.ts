@@ -25,6 +25,8 @@ export const UI = {
     otherLanguage: 'Italian',
     menu: 'Menu',
     close: 'Close',
+    readMore: 'Read more',
+    readLess: 'Read less',
   },
   it: {
     home: 'Home',
@@ -38,6 +40,8 @@ export const UI = {
     otherLanguage: 'English',
     menu: 'Menu',
     close: 'Chiudi',
+    readMore: 'Leggi tutto',
+    readLess: 'Mostra meno',
   },
 } satisfies Record<Lang, Record<string, string>>
 

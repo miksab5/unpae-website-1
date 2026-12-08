@@ -10,6 +10,9 @@ const ui = UI[lang]
 const navKeys = ['home', ...Object.keys(PAGE_SLUGS)] as (PageKey | 'home')[]
 const pageTitle = title ? `${title} | Unpae` : 'Unpae'
 const alternate = otherLang(lang)
+// Always show the current year in the footer copyright (also refreshed in the browser by site.js)
+const year = new Date().getFullYear()
+const footerText = settings?.footerText?.replace(/©\s*\d{4}/, `© ${year}`)
 ---
 
 <!doctype html>
@@ -20,6 +23,8 @@ const alternate = otherLang(lang)
     <title>{pageTitle}</title>
     {settings?.metaDescription && <meta name="description" content={settings.metaDescription} />}
     <link rel="alternate" hreflang={alternate} href={new URL(pagePath(alternate, current), Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/Aspekta-600.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
@@ -74,7 +79,7 @@ const alternate = otherLang(lang)
       }
 
       <footer class="cont footer">
-        <div class="item">{settings?.footerText}</div>
+        <div class="item" data-footer>{footerText}</div>
       </footer>
     </div>
     <script src="/scripts/site.js" is:inline defer></script>

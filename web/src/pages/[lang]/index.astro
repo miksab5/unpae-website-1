@@ -13,5 +13,5 @@ const projects = await getProjects(lang)
 ---
 
 <Layout lang={lang} current="home">
-  {projects.map((entry) => <EntrySection entry={entry} />)}
+  {projects.map((entry) => <EntrySection entry={entry} lang={lang} />)}
 </Layout>

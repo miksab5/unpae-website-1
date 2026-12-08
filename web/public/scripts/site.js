@@ -102,6 +102,29 @@
     updateArrows()
   })
 
+  // FOOTER: current year ----------------------------------------------------
+  var footer = document.querySelector('[data-footer]')
+  if (footer) {
+    footer.textContent = footer.textContent.replace(/©\s*\d{4}/, '© ' + new Date().getFullYear())
+  }
+
+  // READ MORE (home and shop) ---------------------------------------------------
+  document.querySelectorAll('[data-read-more]').forEach(function (box) {
+    var text = box.querySelector('.read-more-text')
+    var button = box.querySelector('.read-more')
+    // Show the button only when the text is longer than two lines
+    if (text.scrollHeight <= text.clientHeight + 2) {
+      text.classList.remove('is-collapsed')
+      return
+    }
+    button.hidden = false
+    button.addEventListener('click', function () {
+      var collapsed = text.classList.toggle('is-collapsed')
+      button.setAttribute('aria-expanded', String(!collapsed))
+      button.textContent = collapsed ? button.dataset.labelMore : button.dataset.labelLess
+    })
+  })
+
   // MASONRY: items keep their order, each one goes in the shortest column ----
   var main = document.querySelector('.main')
   if (main) {

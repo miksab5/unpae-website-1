@@ -3,8 +3,10 @@ import type {Entry} from '../lib/queries'
 import RichText from './RichText.astro'
 import Carousel from './Carousel.astro'
 
-type Props = {entry: Entry}
-const {entry} = Astro.props
+import {UI, type Lang} from '../lib/i18n'
+
+type Props = {entry: Entry; lang: Lang}
+const {entry, lang} = Astro.props
 const hasHeader = entry.date || entry.headline?.length || entry.details?.length
 ---
 
@@ -25,8 +27,19 @@ const hasHeader = entry.date || entry.headline?.length || entry.details?.length
   <Carousel images={entry.images} />
   {
     entry.body?.length ? (
-      <div class="item">
-        <RichText value={entry.body} />
+      <div class="item" data-read-more>
+        <div class="read-more-text is-collapsed">
+          <RichText value={entry.body} />
+        </div>
+        <button
+          type="button"
+          class="read-more"
+          hidden
+          aria-expanded="false"
+          data-label-more={UI[lang].readMore}
+          data-label-less={UI[lang].readLess}>
+          {UI[lang].readMore}
+        </button>
       </div>
     ) : null
   }
