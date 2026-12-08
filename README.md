@@ -39,7 +39,7 @@ before the Sanity project is set up.
 ```bash
 cd studio
 node seed/build-seed.mjs                                   # regenerate content.ndjson from seed/source/*.html
-npx sanity dataset import seed/content.ndjson production   # images are downloaded from unpae.com
+npx sanity dataset import seed/content.ndjson --dataset production   # images are downloaded from unpae.com
 ```
 
 ## Deploy
