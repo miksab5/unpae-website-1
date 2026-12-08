@@ -9,7 +9,7 @@ import {LANGUAGES} from './languages'
 export default defineConfig({
   name: 'default',
   title: 'Unpae',
-  projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
+  projectId: process.env.SANITY_STUDIO_PROJECT_ID || 'g7dqxq71',
   dataset: process.env.SANITY_STUDIO_DATASET || 'production',
   plugins: [
     structureTool({structure}),
